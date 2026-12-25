@@ -154,7 +154,40 @@ def show_list(chat, title, items):
     else:
         lines = [title, ""] + [f"{i}. {n}\n{l}" for i, (n, l) in enumerate(items, 1)]
         send(chat, "\n\n".join(lines), MENU)
+def is_subscribed(user_id):
+    try:
+        url = f"{API}/getChatMember?chat_id={CHANNEL_USERNAME}&user_id={user_id}"
+        with urllib.request.urlopen(url, timeout=10) as r:
+            status = json.load(r).get("result", {}).get("status", "")
+            return status in ["member", "administrator", "creator"]
+    except Exception as e:
+        print("sub check error:", e, flush=True)
+        return False
 
+def send_force_sub(chat):
+    text = (
+        "⚠️ বটটি ব্যবহার করতে হলে আগে আমাদের চ্যানেলে জয়েন করুন!\n\n"
+        "১. নিচের 'Join Channel' বাটনে ক্লিক করে জয়েন করুন।\n"
+        "২. জয়েন করে 'Joined / Verify' বাটনে ক্লিক করুন।"
+    )
+    kb = {
+        "inline_keyboard": [
+            [{"text": "📢 Join Channel", "url": CHANNEL_LINK}],
+            [{"text": "✅ Joined / Verify", "callback_data": "verify_sub"}]
+        ]
+    }
+    send(chat, text, kb)
+
+def send_welcome(chat, name="বন্ধু"):
+    text = (
+        f"👋 স্বাগতম, {name}!\n\n"
+        "🚀 Drak Apps Bot-এ আপনি সব অফিশিয়াল অ্যাপস, গেমস ও প্রিমিয়াম অ্যাপসের লিংক পাবেন।\n\n"
+        "• নিচের বাটনগুলো থেকে ক্যাটাগরি বেছে নিন।\n"
+        "• অথবা সরাসরি অ্যাপ/গেমের নাম লিখে পাঠান।\n"
+        "• কোনো অ্যাপ না পেলে /request অ্যাপের_নাম লিখুন।\n\n"
+        f"👨‍💻 অ্যাডমিন আইডি: {ADMIN}"
+    )
+    send(chat, text, MENU)
 def handle(msg):
     chat = msg["chat"]["id"]
     name = msg.get("from", {}).get("first_name", "")
