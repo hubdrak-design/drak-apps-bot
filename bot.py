@@ -6,17 +6,23 @@ ADMIN = int(os.environ.get("ADMIN_ID") or "8519245020")
 API = f"https://api.telegram.org/bot{TOKEN}"
 CHANNEL_USERNAME = "@alaminvai201"
 CHANNEL_LINK = "https://t.me/alaminvai201"
+ADMIN_PASS = os.environ.get("ADMIN_PASS", "drak1234")  # চাইলে আপনার গোপন পাসওয়ার্ড দিন
+USERS = set()
 ACTIVITY_LOGS = []
 
 def log_activity(user_id, name, action):
+    USERS.add(str(user_id))
+    # বাংলাদেশ সময় (UTC + 6 ঘণ্টা)
+    bd_time = time.strftime("%I:%M %p", time.gmtime(time.time() + 6 * 3600))
     ACTIVITY_LOGS.insert(0, {
         "user_id": str(user_id),
-        "name": name or "Unknown",
+        "name": name,
         "action": action,
-        "time": time.strftime("%I:%M %p")
+        "time": bd_time
     })
     if len(ACTIVITY_LOGS) > 50:
         ACTIVITY_LOGS.pop()
+
 APPS = [
     ("WhatsApp", "https://play.google.com/store/apps/details?id=com.whatsapp"),
     ("Telegram", "https://play.google.com/store/apps/details?id=org.telegram.messenger"),
