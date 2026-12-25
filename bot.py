@@ -213,7 +213,7 @@ def handle(msg):
         else:
             send(chat, "Request pathano hoise. Admin dekhbe.", MENU)
             if ADMIN: send(ADMIN, f"New Request\nApp: {app}\nFrom: {name} ({chat})")
-     elif low in ["/talk", "/workspace"]:
+                elif low in ["/talk", "/workspace"]:
         if ADMIN and str(chat) == str(ADMIN):
             kb = {
                 "inline_keyboard": [
@@ -223,7 +223,6 @@ def handle(msg):
             send(chat, "🔒 অ্যাডমিন প্যানেল:\nনিচের বাটনে ক্লিক করে সরাসরি ওয়ার্কস্পেস ওপেন করুন।", kb)
         else:
             send(chat, "⛔ দুঃখিত! এই অপশনটি শুধুমাত্র অ্যাডমিনের জন্য সংরক্ষিত।")
-    
     elif low.startswith("/support") or low == "support":
         send(chat, "Support er jonno ekhane tomar problem likhe pathao, admin er kache chole jabe.", MENU)
         if ADMIN and str(chat) != str(ADMIN):
