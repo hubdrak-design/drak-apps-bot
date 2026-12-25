@@ -3,26 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drak Apps Workspace</title>
+    <title>Drak Apps • Admin Workspace</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: #0f0f11; color: #f1f1f1; margin: 0; padding: 16px; }
-        .card { background: #1a1a1e; border: 1px solid #2c2c34; border-radius: 14px; padding: 20px; max-width: 480px; margin: 20px auto; }
-        h2 { margin: 0 0 6px; font-size: 22px; }
-        .brand { color: #ff6b35; font-weight: bold; font-size: 14px; margin-bottom: 12px; }
-        input { width: 100%; padding: 12px; margin: 8px 0 16px; border-radius: 10px; border: 1px solid #333; background: #111; color: #fff; font-size: 15px; }
-        button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #ff6b35; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
+        body { background: #0f0f11; color: #f1f1f1; margin: 0; padding: 12px; }
+        .card { background: #1a1a1e; border: 1px solid #2c2c34; border-radius: 14px; padding: 16px; max-width: 520px; margin: 12px auto; }
+        h2 { margin: 0 0 6px; font-size: 20px; }
+        .brand { color: #ff6b35; font-weight: bold; font-size: 13px; margin-bottom: 6px; }
+        input, textarea, select { width: 100%; padding: 10px 12px; margin: 6px 0 12px; border-radius: 10px; border: 1px solid #333; background: #111; color: #fff; font-size: 14px; }
+        button { width: 100%; padding: 10px 12px; border: none; border-radius: 10px; background: #ff6b35; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; }
         button:active { opacity: 0.85; }
         .hidden { display: none; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .refresh-btn { width: auto; padding: 6px 12px; font-size: 13px; background: #2c2c34; }
-        .log-item { background: #111; border: 1px solid #2a2a30; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .log-info { flex: 1; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; background: #2c2c34; }
+        .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
+        .tab { flex: 1; padding: 8px 6px; font-size: 12px; background: #232329; color: #bbb; border-radius: 8px; text-align: center; cursor: pointer; white-space: nowrap; }
+        .tab.active { background: #ff6b35; color: #fff; font-weight: bold; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+        .stat-box { background: #111; border: 1px solid #2a2a30; border-radius: 10px; padding: 10px; text-align: center; }
+        .stat-num { font-size: 18px; font-weight: bold; color: #ff6b35; }
+        .stat-label { font-size: 11px; color: #888; margin-top: 2px; }
+        .log-item { background: #111; border: 1px solid #2a2a30; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+        .log-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .log-name { font-weight: bold; color: #fff; font-size: 14px; }
-        .log-action { color: #bbb; font-size: 13px; margin: 4px 0; word-break: break-word; }
+        .log-action { color: #ccc; font-size: 13px; margin: 4px 0; word-break: break-word; }
         .log-time { color: #777; font-size: 11px; }
-        .call-btn { width: auto; padding: 8px 12px; background: #22c55e; color: #fff; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; white-space: nowrap; }
+        .actions { display: flex; gap: 6px; margin-top: 8px; }
+        .call-btn { flex: 1; text-align: center; padding: 7px 8px; background: #22c55e; color: #fff; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; }
+        .reply-btn { flex: 1; padding: 7px 8px; background: #3b82f6; color: #fff; border-radius: 8px; font-size: 12px; font-weight: bold; }
+        .msg-status { font-size: 12px; margin-top: 6px; text-align: center; }
     </style>
 </head>
 <body>
@@ -31,25 +41,76 @@
     <div id="loginBox" class="card">
         <div class="brand">Workspace •</div>
         <h2>Welcome back.</h2>
-        <p style="color:#888; font-size:14px; margin-top:0;">অ্যাডমিন প্যানেলে প্রবেশ করতে সাইন ইন করুন।</p>
-        <label style="font-size:13px; color:#ccc;">Email</label>
+        <p style="color:#888; font-size:13px; margin-top:0;">অ্যাডমিন প্যানেলে প্রবেশ করতে সাইন ইন করুন।</p>
+        <label style="font-size:12px; color:#ccc;">Email</label>
         <input type="email" id="email" placeholder="hubdrak@gmail.com">
-        <label style="font-size:13px; color:#ccc;">Password</label>
-        <input type="password" id="password" placeholder="••••••••">
+        <label style="font-size:12px; color:#ccc;">Password</label>
+        <input type="password" id="password" placeholder="গোপন পাসওয়ার্ড দিন">
         <button onclick="login()">Sign In</button>
     </div>
 
-    <!-- অ্যাডমিন ড্যাশবোর্ড সেকশন -->
-    <div id="adminPanel" class="card hidden" style="margin-top:10px;">
+    <!-- অ্যাডমিন ড্যাশবোর্ড -->
+    <div id="adminPanel" class="card hidden">
         <div class="header">
             <div>
                 <div class="brand" style="margin:0;">Drak Apps • Admin</div>
-                <h2 style="font-size:18px; margin-top:2px;">লাইভ অ্যাক্টিভিটি</h2>
+                <h2 style="font-size:17px; margin-top:2px;">কন্ট্রোল প্যানেল</h2>
             </div>
-            <button class="refresh-btn" onclick="loadLogs()">🔄 রিফ্রেশ</button>
+            <button class="btn-sm" onclick="loadData()">🔄 রিফ্রেশ</button>
         </div>
-        <div id="logsContainer">
-            <p style="color:#888; text-align:center; font-size:14px;">লোড হচ্ছে...</p>
+
+        <!-- স্ট্যাটস কার্ড -->
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-num" id="statUsers">0</div>
+                <div class="stat-label">মোট ইউজার</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="statLogs">0</div>
+                <div class="stat-label">মোট অ্যাক্টিভিটি</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="statItems">0</div>
+                <div class="stat-label">অ্যাপ / গেমস</div>
+            </div>
+        </div>
+
+        <!-- ট্যাব মেনু -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('logs', this)">📋 লগ</div>
+            <div class="tab" onclick="switchTab('broadcast', this)">📢 ব্রডকাস্ট</div>
+            <div class="tab" onclick="switchTab('add', this)">➕ অ্যাপ/গেম</div>
+        </div>
+
+        <!-- ট্যাব ১: লাইভ অ্যাক্টিভিটি ও সার্চ -->
+        <div id="tab-logs">
+            <input type="text" id="searchInput" placeholder="🔍 নাম, ID বা /request লিখে খুঁজুন..." oninput="renderLogs()">
+            <div id="logsContainer">
+                <p style="color:#888; text-align:center; font-size:13px;">লোড হচ্ছে...</p>
+            </div>
+        </div>
+
+        <!-- ট্যাব ২: ব্রডকাস্ট মেসেজ -->
+        <div id="tab-broadcast" class="hidden">
+            <label style="font-size:13px; color:#ccc;">সব ইউজারকে একসাথে মেসেজ পাঠান:</label>
+            <textarea id="broadcastText" rows="4" placeholder="নতুন অ্যাপ বা আপডেটের ঘোষণা লিখুন..."></textarea>
+            <button onclick="sendBroadcast()">📢 সবাইকে পাঠান</button>
+            <div id="broadcastStatus" class="msg-status"></div>
+        </div>
+
+        <!-- ট্যাব ৩: নতুন অ্যাপ/গেম যোগ -->
+        <div id="tab-add" class="hidden">
+            <label style="font-size:12px; color:#ccc;">ক্যাটাগরি:</label>
+            <select id="itemType">
+                <option value="app">📱 অ্যাপ (App)</option>
+                <option value="game">🎮 গেম (Game)</option>
+            </select>
+            <label style="font-size:12px; color:#ccc;">নাম:</label>
+            <input type="text" id="itemName" placeholder="যেমন: CapCut Pro">
+            <label style="font-size:12px; color:#ccc;">অফিশিয়াল লিংক:</label>
+            <input type="url" id="itemLink" placeholder="https://...">
+            <button onclick="addItem()">➕ লিস্টে যোগ করুন</button>
+            <div id="addStatus" class="msg-status"></div>
         </div>
     </div>
 
@@ -57,41 +118,120 @@
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        function login() {
+        let ADMIN_PASS = "";
+        let ALL_LOGS = [];
+
+        async function login() {
             const email = document.getElementById("email").value.trim();
             const pass = document.getElementById("password").value.trim();
-
-            if (email === "hubdrak@gmail.com" && pass.length > 0) {
-                document.getElementById("loginBox").classList.add("hidden");
-                document.getElementById("adminPanel").classList.remove("hidden");
-                loadLogs();
-                setInterval(loadLogs, 10000); // প্রতি ১০ সেকেন্ডে অটো-রিফ্রেশ
-            } else {
+            if (email !== "hubdrak@gmail.com" || !pass) {
                 alert("সঠিক ইমেইল এবং পাসওয়ার্ড দিন!");
+                return;
+            }
+            const res = await fetch("/api/logs?key=" + encodeURIComponent(pass));
+            if (res.status === 401) {
+                alert("❌ পাসওয়ার্ড ভুল হয়েছে!");
+                return;
+            }
+            ADMIN_PASS = pass;
+            document.getElementById("loginBox").classList.add("hidden");
+            document.getElementById("adminPanel").classList.remove("hidden");
+            loadData();
+            setInterval(loadData, 10000);
+        }
+
+        function switchTab(name, el) {
+            ["logs", "broadcast", "add"].forEach(t => document.getElementById("tab-" + t).classList.add("hidden"));
+            document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+            document.getElementById("tab-" + name).classList.remove("hidden");
+            el.classList.add("active");
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch("/api/logs?key=" + encodeURIComponent(ADMIN_PASS));
+                const data = await res.json();
+                ALL_LOGS = data.logs || [];
+                document.getElementById("statUsers").innerText = data.total_users || 0;
+                document.getElementById("statLogs").innerText = ALL_LOGS.length;
+                document.getElementById("statItems").innerText = data.total_items || 0;
+                renderLogs();
+            } catch (e) {
+                document.getElementById("logsContainer").innerHTML = '<p style="color:#ff6b6b; text-align:center; font-size:13px;">ডেটা লোড করতে সমস্যা হয়েছে।</p>';
             }
         }
 
-        async function loadLogs() {
+        function renderLogs() {
+            const q = document.getElementById("searchInput").value.toLowerCase().trim();
             const container = document.getElementById("logsContainer");
-            try {
-                const res = await fetch("/api/logs");
-                const logs = await res.json();
-                if (!logs.length) {
-                    container.innerHTML = '<p style="color:#888; text-align:center; font-size:14px;">এখনো কোনো অ্যাক্টিভিটি নেই।</p>';
-                    return;
-                }
-                container.innerHTML = logs.map(item => `
-                    <div class="log-item">
-                        <div class="log-info">
-                            <div class="log-name">${item.name} <span style="color:#666; font-size:11px;">(${item.user_id})</span></div>
-                            <div class="log-action">${item.action}</div>
-                            <div class="log-time">🕒 ${item.time}</div>
-                        </div>
-                        <a class="call-btn" href="tg://user?id=${item.user_id}">📞 কল / চ্যাট</a>
+            const filtered = ALL_LOGS.filter(i =>
+                i.name.toLowerCase().includes(q) ||
+                String(i.user_id).includes(q) ||
+                i.action.toLowerCase().includes(q)
+            );
+            if (!filtered.length) {
+                container.innerHTML = '<p style="color:#888; text-align:center; font-size:13px;">কোনো অ্যাক্টিভিটি পাওয়া যায়নি।</p>';
+                return;
+            }
+            container.innerHTML = filtered.map(item => `
+                <div class="log-item">
+                    <div class="log-top">
+                        <div class="log-name">${item.name} <span style="color:#666; font-size:11px;">(${item.user_id})</span></div>
+                        <div class="log-time">🕒 ${item.time}</div>
                     </div>
-                `).join("");
-            } catch (e) {
-                container.innerHTML = '<p style="color:#ff6b6b; text-align:center; font-size:13px;">ডেটা লোড করতে সমস্যা হয়েছে।</p>';
+                    <div class="log-action">${item.action}</div>
+                    <div class="actions">
+                        <a class="call-btn" href="tg://user?id=${item.user_id}">📞 কল / চ্যাট</a>
+                        <button class="reply-btn" onclick="replyUser('${item.user_id}', '${item.name.replace(/'/g, "")}')">✉️ রিপ্লাই</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function replyUser(userId, name) {
+            const text = prompt(`${name}-কে কী রিপ্লাই পাঠাতে চান?`);
+            if (!text) return;
+            const res = await fetch("/api/reply", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ key: ADMIN_PASS, user_id: userId, text })
+            });
+            const d = await res.json();
+            alert(d.ok ? "✅ রিপ্লাই পাঠানো হয়েছে!" : "❌ পাঠানো যায়নি।");
+        }
+
+        async function sendBroadcast() {
+            const text = document.getElementById("broadcastText").value.trim();
+            const status = document.getElementById("broadcastStatus");
+            if (!text) return;
+            status.innerText = "পাঠানো হচ্ছে...";
+            const res = await fetch("/api/broadcast", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ key: ADMIN_PASS, text })
+            });
+            const d = await res.json();
+            status.innerText = d.ok ? `✅ ${d.sent} জনকে পাঠানো হয়েছে!` : "❌ সমস্যা হয়েছে।";
+            if (d.ok) document.getElementById("broadcastText").value = "";
+        }
+
+        async function addItem() {
+            const type = document.getElementById("itemType").value;
+            const name = document.getElementById("itemName").value.trim();
+            const link = document.getElementById("itemLink").value.trim();
+            const status = document.getElementById("addStatus");
+            if (!name || !link) { status.innerText = "নাম ও লিংক দিন!"; return; }
+            const res = await fetch("/api/add_item", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ key: ADMIN_PASS, type, name, link })
+            });
+            const d = await res.json();
+            status.innerText = d.ok ? "✅ লিস্টে যোগ করা হয়েছে!" : "❌ যোগ করা যায়নি।";
+            if (d.ok) {
+                document.getElementById("itemName").value = "";
+                document.getElementById("itemLink").value = "";
+                loadData();
             }
         }
     </script>
