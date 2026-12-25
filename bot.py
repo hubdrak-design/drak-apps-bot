@@ -212,8 +212,8 @@ def handle(msg):
             send(chat, "App er naam shoho likho. Example: /request CapCut", MENU)
         else:
             send(chat, "Request pathano hoise. Admin dekhbe.", MENU)
-            if ADMIN: send(ADMIN, f"New Request\nApp: {app}\nFrom: {name} ({chat})")
-       elif low in ["/talk", "/workspace"]:
+            if ADMIN: send(ADMIN, f"New Request\nApp: {app}\nFrom: {name} ({chat})")           
+    elif low in ["/talk", "/workspace"]:
         if ADMIN and str(chat) == str(ADMIN):
             kb = {
                 "inline_keyboard": [
