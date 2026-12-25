@@ -2,7 +2,7 @@ import os, json, time, threading, urllib.request, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 TOKEN = os.environ.get("BOT_TOKEN") or os.environ.get("TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN")
-ADMIN = os.environ.get("ADMIN_ID") or os.environ.get("ADMIN_CHAT_ID") or os.environ.get("OWNER_ID")
+ADMIN = os.environ.get("8519245020") or os.environ.get("ADMIN_CHAT_ID") or os.environ.get("OWNER_ID")
 API = f"https://api.telegram.org/bot{TOKEN}"
 
 APPS = [
