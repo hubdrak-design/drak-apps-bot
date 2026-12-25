@@ -1,8 +1,74 @@
-import os,threading
-from http.server import BaseHTTPRequestHandler,HTTPServer
+import os, json, time, threading, urllib.request, urllib.parse
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+TOKEN = os.environ.get("BOT_TOKEN") or os.environ.get("TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN")
+ADMIN = os.environ.get("ADMIN_ID") or os.environ.get("ADMIN_CHAT_ID") or os.environ.get("OWNER_ID")
+API = f"https://api.telegram.org/bot{TOKEN}"
+
+APPS = []   # ekhane app add hobe: ("CapCut Premium", "https://link")
+GAMES = []  # ekhane game add hobe
+
+def send(chat, text, kb=None):
+    data = {"chat_id": chat, "text": text}
+    if kb: data["reply_markup"] = json.dumps(kb)
+    req = urllib.request.Request(API + "/sendMessage", data=urllib.parse.urlencode(data).encode())
+    try: urllib.request.urlopen(req, timeout=20)
+    except Exception as e: print("send error", e, flush=True)
+
+MENU = {"keyboard": [[{"text": "Premium Apps"}, {"text": "Games"}], [{"text": "Request App"}, {"text": "Support"}]], "resize_keyboard": True}
+
+def show_list(chat, title, items):
+    if not items:
+        send(chat, f"{title}\n\nEkhono kichu add hoyni. /request likhe app er naam pathao, jemon: /request CapCut", MENU)
+    else:
+        lines = [title, ""] + [f"{i}. {n}\n{l}" for i, (n, l) in enumerate(items, 1)]
+        send(chat, "\n\n".join(lines), MENU)
+
+def handle(msg):
+    chat = msg["chat"]["id"]
+    name = msg.get("from", {}).get("first_name", "")
+    text = (msg.get("text") or "").strip()
+    low = text.lower()
+    print("msg:", chat, text, flush=True)
+    if low.startswith("/start"):
+        send(chat, "Welcome to Drak Apps! App er naam likhe pathao. Example: CapCut", MENU)
+    elif low.startswith("/apps") or low == "premium apps":
+        show_list(chat, "Premium Apps List", APPS)
+    elif low.startswith("/games") or low == "games":
+        show_list(chat, "Premium Games List", GAMES)
+    elif low.startswith("/request") or low == "request app":
+        app = text[8:].strip() if low.startswith("/request") else ""
+        if not app:
+            send(chat, "App er naam shoho likho. Example: /request CapCut", MENU)
+        else:
+            send(chat, "Request pathano hoise. Admin dekhbe.", MENU)
+            if ADMIN: send(ADMIN, f"New Request\nApp: {app}\nFrom: {name} ({chat})")
+    elif low.startswith("/support") or low == "support":
+        send(chat, "Support er jonno ekhane tomar problem likhe pathao, admin er kache chole jabe.", MENU)
+        if ADMIN and str(chat) != str(ADMIN):
+            send(ADMIN, f"Support message\nFrom: {name} ({chat})")
+    elif text:
+        found = [(n, l) for n, l in APPS + GAMES if low in n.lower()]
+        if found:
+            send(chat, "\n\n".join(f"{n}\n{l}" for n, l in found), MENU)
+        else:
+            send(chat, f"'{text}' ekhono nai. Chaile /request {text} likhe request pathao.", MENU)
+            if ADMIN and str(chat) != str(ADMIN):
+                send(ADMIN, f"Search (not found): {text}\nFrom: {name} ({chat})")
+
 class H(BaseHTTPRequestHandler):
- def do_GET(self):
-  self.send_response(200);self.end_headers();self.wfile.write(b'ok')
- def log_message(self,*a):pass
-threading.Thread(target=lambda:HTTPServer(('0.0.0.0',int(os.environ.get('PORT',10000))),H).serve_forever(),daemon=True).start()
-import base64;exec(base64.b64decode("aW1wb3J0IG9zLGpzb24KZnJvbSB0ZWxlZ3JhbSBpbXBvcnQgVXBkYXRlLElubGluZUtleWJvYXJkQnV0dG9uLElubGluZUtleWJvYXJkTWFya3VwCmZyb20gdGVsZWdyYW0uZXh0IGltcG9ydCBBcHBsaWNhdGlvbixDb21tYW5kSGFuZGxlcixNZXNzYWdlSGFuZGxlcixmaWx0ZXJzClRPS0VOPW9zLmVudmlyb25bJ0JPVF9UT0tFTiddCkFETUlOX0lEPWludChvcy5lbnZpcm9uLmdldCgnQURNSU5fSUQnLCcwJykpCmRlZiBsb2FkKCk6CiB0cnk6cmV0dXJuIGpzb24ubG9hZChvcGVuKCdhcHBzLmpzb24nKSkKIGV4Y2VwdDpyZXR1cm4gW10KYXN5bmMgZGVmIHN0YXJ0KHUsYyk6CiBrYj1bW0lubGluZUtleWJvYXJkQnV0dG9uKCdQcmVtaXVtIEFwcHMnLGNhbGxiYWNrX2RhdGE9J2EnKSxJbmxpbmVLZXlib2FyZEJ1dHRvbignR2FtZXMnLGNhbGxiYWNrX2RhdGE9J2cnKV1dCiBhd2FpdCB1Lm1lc3NhZ2UucmVwbHlfdGV4dCgnV2VsY29tZSB0byBEcmFrIEFwcHMhIEFwcCBlciBuYWFtIGxpa2hlIHBhdGhhby4gRXhhbXBsZTogQ2FwQ3V0JyxyZXBseV9tYXJrdXA9SW5saW5lS2V5Ym9hcmRNYXJrdXAoa2IpKQphc3luYyBkZWYgaGVscF9jbWQodSxjKTphd2FpdCB1Lm1lc3NhZ2UucmVwbHlfdGV4dCgnQXBwIGVyIG5hYW0gbGlraG8sIGJvdCBmaWxlIHBhdGhpeWUgZGliZS4nKQphc3luYyBkZWYgcmVxKHUsYyk6CiBuPScgJy5qb2luKGMuYXJncykKIGlmIEFETUlOX0lEIGFuZCBuOmF3YWl0IGMuYm90LnNlbmRfbWVzc2FnZShBRE1JTl9JRCwnUmVxdWVzdDogJytuKQogYXdhaXQgdS5tZXNzYWdlLnJlcGx5X3RleHQoJ1JlcXVlc3QgcGF0aGFubyBob3llY2hlOiAnK24gaWYgbiBlbHNlICdMaWtobzogL3JlcXVlc3QgQ2FwQ3V0JykKYXN5bmMgZGVmIGFkZCh1LGMpOgogaWYgdS5lZmZlY3RpdmVfdXNlci5pZCE9QURNSU5fSUQ6cmV0dXJuCiBkPXUubWVzc2FnZS5kb2N1bWVudDtuPSh1Lm1lc3NhZ2UuY2FwdGlvbiBvciBkLmZpbGVfbmFtZSkuc3RyaXAoKTtkYXRhPWxvYWQoKTtkYXRhLmFwcGVuZCh7J25hbWUnOm4sJ2ZpbGVfaWQnOmQuZmlsZV9pZH0pO2pzb24uZHVtcChkYXRhLG9wZW4oJ2FwcHMuanNvbicsJ3cnKSk7YXdhaXQgdS5tZXNzYWdlLnJlcGx5X3RleHQoJ0FkZGVkOiAnK24pCmFzeW5jIGRlZiBzZWFyY2godSxjKToKIHE9dS5tZXNzYWdlLnRleHQubG93ZXIoKTtmPVthIGZvciBhIGluIGxvYWQoKSBpZiBxIGluIGFbJ25hbWUnXS5sb3dlcigpXQogaWYgbm90IGY6YXdhaXQgdS5tZXNzYWdlLnJlcGx5X3RleHQoJ1Bhd2EgamF5bmkuIExpa2hvOiAvcmVxdWVzdCAnK3UubWVzc2FnZS50ZXh0KTtyZXR1cm4KIGZvciBhIGluIGZbOjVdOmF3YWl0IHUubWVzc2FnZS5yZXBseV9kb2N1bWVudChhWydmaWxlX2lkJ10sY2FwdGlvbj1hWyduYW1lJ10pCmFwcD1BcHBsaWNhdGlvbi5idWlsZGVyKCkudG9rZW4oVE9LRU4pLmJ1aWxkKCkKYXBwLmFkZF9oYW5kbGVyKENvbW1hbmRIYW5kbGVyKCdzdGFydCcsc3RhcnQpKTthcHAuYWRkX2hhbmRsZXIoQ29tbWFuZEhhbmRsZXIoJ2hlbHAnLGhlbHBfY21kKSk7YXBwLmFkZF9oYW5kbGVyKE1lc3NhZ2VIYW5kbGVyKGZpbHRlcnMuVEVYVCAmIH5maWx0ZXJzLkNPTU1BTkQsc2VhcmNoKSk7YXBwLnJ1bl9wb2xsaW5nKCkK"))
+    def do_GET(self):
+        self.send_response(200); self.end_headers(); self.wfile.write(b"ok")
+    def log_message(self, *a): pass
+
+threading.Thread(target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), H).serve_forever(), daemon=True).start()
+print("Bot starting...", flush=True)
+offset = 0
+while True:
+    try:
+        with urllib.request.urlopen(f"{API}/getUpdates?timeout=30&offset={offset}", timeout=40) as r:
+            for u in json.load(r).get("result", []):
+                offset = u["update_id"] + 1
+                if "message" in u: handle(u["message"])
+    except Exception as e:
+        print("poll error", e, flush=True); time.sleep(5)
