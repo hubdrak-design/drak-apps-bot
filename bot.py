@@ -17,7 +17,7 @@ APPS = [
     ("Nagad", "https://play.google.com/store/apps/details?id=com.konasl.nagad"),
     ("Google Drive", "https://play.google.com/store/apps/details?id=com.google.android.apps.docs"),
 ]
-GAMES = [GAMES = [
+GAMES = [
     ("PUBG Mobile", "https://play.google.com/store/apps/details?id=com.tencent.ig"),
     ("Free Fire", "https://play.google.com/store/apps/details?id=com.dts.freefireth"),
     ("Roblox", "https://play.google.com/store/apps/details?id=com.roblox.client"),
@@ -28,7 +28,7 @@ GAMES = [GAMES = [
     ("Temple Run 2", "https://play.google.com/store/apps/details?id=com.imangi.templerun2"),
     ("Hill Climb Racing", "https://play.google.com/store/apps/details?id=com.fingersoft.hillclimb"),
     ("Minecraft", "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe"),
-]]  # ekhane game add hobe
+]
 
 def send(chat, text, kb=None):
     data = {"chat_id": chat, "text": text}
