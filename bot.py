@@ -2,8 +2,10 @@ import os, json, time, threading, urllib.request, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 TOKEN = os.environ.get("BOT_TOKEN") or os.environ.get("TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("TELEGRAM_BOT_TOKEN")
-ADMIN = os.environ.get("8519245020") or os.environ.get("8519245020") or os.environ.get("OWNER_ID")
+ADMIN = int(os.environ.get("ADMIN_ID") or "8519245020")
 API = f"https://api.telegram.org/bot{TOKEN}"
+CHANNEL_USERNAME = "@alaminvai201"
+CHANNEL_LINK = "https://t.me/alaminvai201"
 
 APPS = [
     ("WhatsApp", "https://play.google.com/store/apps/details?id=com.whatsapp"),
@@ -15,7 +17,8 @@ APPS = [
     ("Canva", "https://play.google.com/store/apps/details?id=com.canva.editor"),
     ("bKash", "https://play.google.com/store/apps/details?id=com.bKash.customerapp"),
     ("Nagad", "https://play.google.com/store/apps/details?id=com.konasl.nagad"),
-    ("Google Drive", "https://play.google.com/store/apps/details?id=com.google.android.apps.docs"),("Instagram", "https://play.google.com/store/apps/details?id=com.instagram.android"),
+    ("Google Drive", "https://play.google.com/store/apps/details?id=com.google.android.apps.docs"),
+    ("Instagram", "https://play.google.com/store/apps/details?id=com.instagram.android"),
     ("TikTok", "https://play.google.com/store/apps/details?id=com.zhiliaoapp.musically"),
     ("Snapchat", "https://play.google.com/store/apps/details?id=com.snapchat.android"),
     ("imo", "https://play.google.com/store/apps/details?id=com.imo.android.imoim"),
