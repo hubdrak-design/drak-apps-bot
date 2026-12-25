@@ -2,115 +2,240 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drak Apps • Admin Workspace</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Drak Apps • Console</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: #0f0f11; color: #f1f1f1; margin: 0; padding: 12px; }
-        .card { background: #1a1a1e; border: 1px solid #2c2c34; border-radius: 14px; padding: 16px; max-width: 520px; margin: 12px auto; }
-        h2 { margin: 0 0 6px; font-size: 20px; }
-        .brand { color: #ff6b35; font-weight: bold; font-size: 13px; margin-bottom: 6px; }
-        input, textarea, select { width: 100%; padding: 10px 12px; margin: 6px 0 12px; border-radius: 10px; border: 1px solid #333; background: #111; color: #fff; font-size: 14px; }
-        button { width: 100%; padding: 10px 12px; border: none; border-radius: 10px; background: #ff6b35; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; }
-        button:active { opacity: 0.85; }
-        .hidden { display: none; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .btn-sm { width: auto; padding: 6px 12px; font-size: 12px; background: #2c2c34; }
-        .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
-        .tab { flex: 1; padding: 8px 6px; font-size: 12px; background: #232329; color: #bbb; border-radius: 8px; text-align: center; cursor: pointer; white-space: nowrap; }
-        .tab.active { background: #ff6b35; color: #fff; font-weight: bold; }
-        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-        .stat-box { background: #111; border: 1px solid #2a2a30; border-radius: 10px; padding: 10px; text-align: center; }
-        .stat-num { font-size: 18px; font-weight: bold; color: #ff6b35; }
-        .stat-label { font-size: 11px; color: #888; margin-top: 2px; }
-        .log-item { background: #111; border: 1px solid #2a2a30; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-        .log-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .log-name { font-weight: bold; color: #fff; font-size: 14px; }
-        .log-action { color: #ccc; font-size: 13px; margin: 4px 0; word-break: break-word; }
-        .log-time { color: #777; font-size: 11px; }
-        .actions { display: flex; gap: 6px; margin-top: 8px; }
-        .call-btn { flex: 1; text-align: center; padding: 7px 8px; background: #22c55e; color: #fff; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; }
-        .reply-btn { flex: 1; padding: 7px 8px; background: #3b82f6; color: #fff; border-radius: 8px; font-size: 12px; font-weight: bold; }
-        .msg-status { font-size: 12px; margin-top: 6px; text-align: center; }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: #0c0c0e; color: #f5f5f5; margin: 0; padding: 0 0 76px; }
+        .wrap { max-width: 480px; margin: 0 auto; padding: 14px; }
+        .hidden { display: none !important; }
+
+        /* Login Card */
+        .login-card { background: #16161a; border: 1px solid #26262e; border-radius: 16px; padding: 22px 18px; margin-top: 40px; }
+        .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .brand { color: #ff6b4a; font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
+        .badge { font-size: 11px; color: #aaa; background: #1e1e24; border: 1px solid #2e2e38; padding: 4px 10px; border-radius: 20px; }
+        h1 { margin: 0; font-size: 24px; font-weight: 700; }
+        .sub { color: #888; font-size: 12px; margin: 4px 0 14px; }
+        input, textarea, select { width: 100%; padding: 11px 12px; margin: 6px 0 12px; border-radius: 10px; border: 1px solid #2c2c36; background: #111114; color: #fff; font-size: 14px; outline: none; }
+        input:focus, textarea:focus { border-color: #ff6b4a; }
+        .btn-primary { width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(90deg, #ff7a59, #ff5e3a); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+        .btn-primary:active { opacity: 0.9; transform: scale(0.99); }
+        .btn-ghost { background: #1c1c22; border: 1px solid #2c2c36; color: #ddd; border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; text-decoration: none; }
+
+        /* Top Bar */
+        .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #1e1e24; background: #0c0c0e; position: sticky; top: 0; z-index: 10; }
+        .topbar-actions { display: flex; align-items: center; gap: 8px; }
+        .install-btn { background: #18181d; border: 1px solid #2c2c36; color: #eee; font-size: 12px; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+
+        /* Stats Row */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 14px; }
+        .stat-card { background: #151519; border: 1px solid #24242c; border-radius: 12px; padding: 12px 10px; }
+        .stat-num { font-size: 24px; font-weight: 700; line-height: 1.1; }
+        .stat-title { font-size: 11px; color: #bbb; margin-top: 4px; }
+        .stat-sub { font-size: 10px; color: #666; }
+
+        /* Console Contact Card */
+        .console-card { background: #151519; border: 1px solid #24242c; border-radius: 16px; padding: 16px; }
+        .console-meta { display: flex; justify-content: space-between; font-size: 11px; color: #777; margin-bottom: 16px; }
+        .avatar-box { width: 58px; height: 58px; border-radius: 14px; background: #222228; border: 1px solid #30303a; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 26px; }
+        .contact-name { text-align: center; font-size: 20px; font-weight: 700; margin: 0; }
+        .contact-num { text-align: center; font-size: 18px; font-weight: 600; color: #eee; letter-spacing: 0.5px; margin: 6px 0 18px; }
+        .split-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .outcome-box { background: #111114; border: 1px solid #24242c; border-radius: 12px; padding: 12px; margin-top: 12px; }
+        .outcome-label { font-size: 10px; color: #888; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px; }
+
+        /* Dial Pad */
+        .dial-display { background: #151519; border: 1px solid #24242c; border-radius: 14px; padding: 16px; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 1px; margin: 10px 0 14px; min-height: 60px; }
+        .dial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        .dial-key { background: #18181d; border: 1px solid #26262e; color: #fff; font-size: 22px; font-weight: 600; padding: 16px 0; border-radius: 14px; text-align: center; cursor: pointer; user-select: none; }
+        .dial-key:active { background: #26262e; }
+
+        /* Chat / Logs */
+        .mini-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+        .mini-tab { flex: 1; padding: 8px; font-size: 12px; background: #18181d; color: #aaa; border: 1px solid #26262e; border-radius: 8px; text-align: center; cursor: pointer; }
+        .mini-tab.active { background: #ff6b4a; color: #fff; border-color: #ff6b4a; font-weight: 700; }
+        .log-item { background: #151519; border: 1px solid #24242c; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+        .log-top { display: flex; justify-content: space-between; align-items: center; }
+        .log-name { font-weight: 700; font-size: 14px; }
+        .log-time { font-size: 11px; color: #777; }
+        .log-action { font-size: 13px; color: #ccc; margin: 6px 0; word-break: break-word; }
+        .log-actions { display: flex; gap: 6px; margin-top: 8px; }
+        .btn-tg { flex: 1; padding: 7px; background: #22c55e; color: #fff; border-radius: 8px; text-align: center; text-decoration: none; font-size: 12px; font-weight: 700; }
+        .btn-reply { flex: 1; padding: 7px; background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111114; border-top: 1px solid #24242c; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 0 10px; z-index: 20; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; color: #777; font-size: 11px; cursor: pointer; }
+        .nav-item.active { color: #ff6b4a; font-weight: 700; }
+        .nav-icon { font-size: 18px; }
     </style>
 </head>
 <body>
 
-    <!-- লগইন সেকশন -->
-    <div id="loginBox" class="card">
-        <div class="brand">Workspace •</div>
-        <h2>Welcome back.</h2>
-        <p style="color:#888; font-size:13px; margin-top:0;">অ্যাডমিন প্যানেলে প্রবেশ করতে সাইন ইন করুন।</p>
-        <label style="font-size:12px; color:#ccc;">Email</label>
-        <input type="email" id="email" placeholder="hubdrak@gmail.com">
-        <label style="font-size:12px; color:#ccc;">Password</label>
-        <input type="password" id="password" placeholder="গোপন পাসওয়ার্ড দিন">
-        <button onclick="login()">Sign In</button>
+    <!-- লগইন পেজ -->
+    <div id="loginBox" class="wrap">
+        <div class="login-card">
+            <div class="brand-row">
+                <div class="brand">Drak Apps</div>
+                <div class="badge">BD · +880</div>
+            </div>
+            <h1>Welcome back.</h1>
+            <div class="sub">ওয়ার্কস্পেস কনসোলে প্রবেশ করতে সাইন ইন করুন।</div>
+            <label style="font-size:12px; color:#aaa;">Email</label>
+            <input type="email" id="email" placeholder="hubdrak@gmail.com">
+            <label style="font-size:12px; color:#aaa;">Password</label>
+            <input type="password" id="password" placeholder="গোপন পাসওয়ার্ড দিন">
+            <button class="btn-primary" onclick="login()">Sign In</button>
+        </div>
     </div>
 
-    <!-- অ্যাডমিন ড্যাশবোর্ড -->
-    <div id="adminPanel" class="card hidden">
-        <div class="header">
-            <div>
-                <div class="brand" style="margin:0;">Drak Apps • Admin</div>
-                <h2 style="font-size:17px; margin-top:2px;">কন্ট্রোল প্যানেল</h2>
-            </div>
-            <button class="btn-sm" onclick="loadData()">🔄 রিফ্রেশ</button>
-        </div>
-
-        <!-- স্ট্যাটস কার্ড -->
-        <div class="stats">
-            <div class="stat-box">
-                <div class="stat-num" id="statUsers">0</div>
-                <div class="stat-label">মোট ইউজার</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-num" id="statLogs">0</div>
-                <div class="stat-label">মোট অ্যাক্টিভিটি</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-num" id="statItems">0</div>
-                <div class="stat-label">অ্যাপ / গেমস</div>
+    <!-- মূল অ্যাপ -->
+    <div id="appShell" class="hidden">
+        <!-- টপ বার -->
+        <div class="topbar">
+            <div class="brand">Drak Talk</div>
+            <div class="topbar-actions">
+                <span class="badge">BD · +880</span>
+                <button class="install-btn" onclick="loadData()">↻</button>
             </div>
         </div>
 
-        <!-- ট্যাব মেনু -->
-        <div class="tabs">
-            <div class="tab active" onclick="switchTab('logs', this)">📋 লগ</div>
-            <div class="tab" onclick="switchTab('broadcast', this)">📢 ব্রডকাস্ট</div>
-            <div class="tab" onclick="switchTab('add', this)">➕ অ্যাপ/গেম</div>
-        </div>
+        <div class="wrap">
+            <!-- ট্যাব ১: Console -->
+            <div id="page-console">
+                <div style="font-size:10px; color:#777; letter-spacing:1px; text-transform:uppercase;">Company Workspace</div>
+                <h1>Console</h1>
+                <div class="sub">সরাসরি সিম কল, মেসেজ ও টেলিগ্রাম কন্ট্রোল প্যানেল।</div>
 
-        <!-- ট্যাব ১: লাইভ অ্যাক্টিভিটি ও সার্চ -->
-        <div id="tab-logs">
-            <input type="text" id="searchInput" placeholder="🔍 নাম, ID বা /request লিখে খুঁজুন..." oninput="renderLogs()">
-            <div id="logsContainer">
-                <p style="color:#888; text-align:center; font-size:13px;">লোড হচ্ছে...</p>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-num" id="statCalls">0</div>
+                        <div class="stat-title">Calls</div>
+                        <div class="stat-sub">Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="statInterested">0</div>
+                        <div class="stat-title">Interested</div>
+                        <div class="stat-sub">Today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="statMessages">0</div>
+                        <div class="stat-title">Messages</div>
+                        <div class="stat-sub">Today</div>
+                    </div>
+                </div>
+
+                <div class="console-card">
+                    <div class="console-meta">
+                        <span id="todayDate">25-12-26</span>
+                        <span>Ready</span>
+                    </div>
+                    <div class="avatar-box">👤</div>
+                    <div class="contact-name" id="cName">Contact 1</div>
+                    <div class="contact-num" id="cNum">+8801900000000</div>
+
+                    <a id="startCallBtn" class="btn-primary" href="tel:+8801900000000" onclick="incStat('calls')">📞 Start call</a>
+
+                    <div class="split-btns">
+                        <button class="btn-ghost" onclick="editContact()">👤 Edit contact</button>
+                        <button class="btn-ghost" onclick="goSms()">💬 Compose SMS</button>
+                    </div>
+
+                    <div class="outcome-box">
+                        <div class="outcome-label">Select Outcome</div>
+                        <div style="font-size:11px; color:#888; margin-bottom:8px;">Interested চাপলে রেডিমেড SMS ওপেন হবে।</div>
+                        <div class="split-btns" style="margin-top:0;">
+                            <button class="btn-ghost" style="border-color:#22c55e; color:#22c55e;" onclick="markInterested()">✅ Interested</button>
+                            <button class="btn-ghost" onclick="loadData()">🔄 Sync Bot</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ট্যাব ২: Dial pad -->
+            <div id="page-dial" class="hidden">
+                <h1>Dial pad</h1>
+                <div class="sub">ফোনের সিম কার্ড দিয়ে সরাসরি কল করুন।</div>
+                <div class="dial-display" id="dialDisplay">+880</div>
+                <div class="dial-grid">
+                    <div class="dial-key" onclick="dialAdd('1')">1</div>
+                    <div class="dial-key" onclick="dialAdd('2')">2</div>
+                    <div class="dial-key" onclick="dialAdd('3')">3</div>
+                    <div class="dial-key" onclick="dialAdd('4')">4</div>
+                    <div class="dial-key" onclick="dialAdd('5')">5</div>
+                    <div class="dial-key" onclick="dialAdd('6')">6</div>
+                    <div class="dial-key" onclick="dialAdd('7')">7</div>
+                    <div class="dial-key" onclick="dialAdd('8')">8</div>
+                    <div class="dial-key" onclick="dialAdd('9')">9</div>
+                    <div class="dial-key" onclick="dialAdd('+')">+</div>
+                    <div class="dial-key" onclick="dialAdd('0')">0</div>
+                    <div class="dial-key" onclick="dialBack()">⌫</div>
+                </div>
+                <button class="btn-primary" onclick="dialCall()">📞 Call Now</button>
+            </div>
+
+            <!-- ট্যাব ৩: SMS -->
+            <div id="page-sms" class="hidden">
+                <h1>SMS</h1>
+                <div class="sub">ফোনের মেসেজ অ্যাপ দিয়ে টেমপ্লেট SMS পাঠান।</div>
+                <label style="font-size:12px; color:#aaa;">মোবাইল নম্বর</label>
+                <input type="tel" id="smsNumber" value="+8801900000000">
+                <label style="font-size:12px; color:#aaa;">মেসেজ টেমপ্লেট</label>
+                <textarea id="smsBody" rows="4">আসসালামু আলাইকুম! আমাদের Drak Apps ওয়েবসাইট ও টেলিগ্রাম বটে আপনাকে স্বাগতম।</textarea>
+                <button class="btn-primary" onclick="sendSms()">✉️ Open SMS App</button>
+            </div>
+
+            <!-- ট্যাব ৪: Chat (Telegram Admin Panel) -->
+            <div id="page-chat" class="hidden">
+                <h1>Chat & Admin</h1>
+                <div class="sub">টেলিগ্রাম ইউজার লগ, রিপ্লাই, ব্রডকাস্ট ও অ্যাপ যোগ করুন।</div>
+
+                <div class="mini-tabs">
+                    <div class="mini-tab active" onclick="switchSubTab('logs', this)">📋 লগ</div>
+                    <div class="mini-tab" onclick="switchSubTab('broadcast', this)">📢 ব্রডকাস্ট</div>
+                    <div class="mini-tab" onclick="switchSubTab('add', this)">➕ অ্যাপ/গেম</div>
+                </div>
+
+                <div id="sub-logs">
+                    <input type="text" id="searchInput" placeholder="🔍 নাম, ID বা /request খুঁজুন..." oninput="renderLogs()">
+                    <div id="logsContainer"></div>
+                </div>
+
+                <div id="sub-broadcast" class="hidden">
+                    <textarea id="broadcastText" rows="4" placeholder="সব ইউজারের কাছে পাঠানোর মেসেজ লিখুন..."></textarea>
+                    <button class="btn-primary" onclick="sendBroadcast()">📢 সবাইকে পাঠান</button>
+                    <div id="broadcastStatus" style="font-size:12px; text-align:center; margin-top:8px;"></div>
+                </div>
+
+                <div id="sub-add" class="hidden">
+                    <select id="itemType">
+                        <option value="app">📱 অ্যাপ (App)</option>
+                        <option value="game">🎮 গেম (Game)</option>
+                    </select>
+                    <input type="text" id="itemName" placeholder="অ্যাপ বা গেমের নাম">
+                    <input type="url" id="itemLink" placeholder="https://...">
+                    <button class="btn-primary" onclick="addItem()">➕ লিস্টে যোগ করুন</button>
+                    <div id="addStatus" style="font-size:12px; text-align:center; margin-top:8px;"></div>
+                </div>
             </div>
         </div>
 
-        <!-- ট্যাব ২: ব্রডকাস্ট মেসেজ -->
-        <div id="tab-broadcast" class="hidden">
-            <label style="font-size:13px; color:#ccc;">সব ইউজারকে একসাথে মেসেজ পাঠান:</label>
-            <textarea id="broadcastText" rows="4" placeholder="নতুন অ্যাপ বা আপডেটের ঘোষণা লিখুন..."></textarea>
-            <button onclick="sendBroadcast()">📢 সবাইকে পাঠান</button>
-            <div id="broadcastStatus" class="msg-status"></div>
-        </div>
-
-        <!-- ট্যাব ৩: নতুন অ্যাপ/গেম যোগ -->
-        <div id="tab-add" class="hidden">
-            <label style="font-size:12px; color:#ccc;">ক্যাটাগরি:</label>
-            <select id="itemType">
-                <option value="app">📱 অ্যাপ (App)</option>
-                <option value="game">🎮 গেম (Game)</option>
-            </select>
-            <label style="font-size:12px; color:#ccc;">নাম:</label>
-            <input type="text" id="itemName" placeholder="যেমন: CapCut Pro">
-            <label style="font-size:12px; color:#ccc;">অফিশিয়াল লিংক:</label>
-            <input type="url" id="itemLink" placeholder="https://...">
-            <button onclick="addItem()">➕ লিস্টে যোগ করুন</button>
-            <div id="addStatus" class="msg-status"></div>
+        <!-- নিচের ফিক্সড নেভিগেশন বার -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchNav('console', this)">
+                <div class="nav-icon">🎧</div><div>Console</div>
+            </div>
+            <div class="nav-item" onclick="switchNav('dial', this)">
+                <div class="nav-icon">🔢</div><div>Dial pad</div>
+            </div>
+            <div class="nav-item" onclick="switchNav('sms', this)">
+                <div class="nav-icon">💬</div><div>SMS</div>
+            </div>
+            <div class="nav-item" onclick="switchNav('chat', this)">
+                <div class="nav-icon">💭</div><div>Chat</div>
+            </div>
         </div>
     </div>
 
@@ -120,6 +245,8 @@
 
         let ADMIN_PASS = "";
         let ALL_LOGS = [];
+        let dialStr = "+880";
+        let stats = { calls: 0, interested: 0, messages: 0 };
 
         async function login() {
             const email = document.getElementById("email").value.trim();
@@ -135,105 +262,36 @@
             }
             ADMIN_PASS = pass;
             document.getElementById("loginBox").classList.add("hidden");
-            document.getElementById("adminPanel").classList.remove("hidden");
+            document.getElementById("appShell").classList.remove("hidden");
             loadData();
             setInterval(loadData, 10000);
         }
 
-        function switchTab(name, el) {
-            ["logs", "broadcast", "add"].forEach(t => document.getElementById("tab-" + t).classList.add("hidden"));
-            document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-            document.getElementById("tab-" + name).classList.remove("hidden");
+        function switchNav(page, el) {
+            ["console", "dial", "sms", "chat"].forEach(p => document.getElementById("page-" + p).classList.add("hidden"));
+            document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+            document.getElementById("page-" + page).classList.remove("hidden");
             el.classList.add("active");
         }
 
-        async function loadData() {
-            try {
-                const res = await fetch("/api/logs?key=" + encodeURIComponent(ADMIN_PASS));
-                const data = await res.json();
-                ALL_LOGS = data.logs || [];
-                document.getElementById("statUsers").innerText = data.total_users || 0;
-                document.getElementById("statLogs").innerText = ALL_LOGS.length;
-                document.getElementById("statItems").innerText = data.total_items || 0;
-                renderLogs();
-            } catch (e) {
-                document.getElementById("logsContainer").innerHTML = '<p style="color:#ff6b6b; text-align:center; font-size:13px;">ডেটা লোড করতে সমস্যা হয়েছে।</p>';
-            }
+        function switchSubTab(name, el) {
+            ["logs", "broadcast", "add"].forEach(t => document.getElementById("sub-" + t).classList.add("hidden"));
+            document.querySelectorAll(".mini-tab").forEach(t => t.classList.remove("active"));
+            document.getElementById("sub-" + name).classList.remove("hidden");
+            el.classList.add("active");
         }
 
-        function renderLogs() {
-            const q = document.getElementById("searchInput").value.toLowerCase().trim();
-            const container = document.getElementById("logsContainer");
-            const filtered = ALL_LOGS.filter(i =>
-                i.name.toLowerCase().includes(q) ||
-                String(i.user_id).includes(q) ||
-                i.action.toLowerCase().includes(q)
-            );
-            if (!filtered.length) {
-                container.innerHTML = '<p style="color:#888; text-align:center; font-size:13px;">কোনো অ্যাক্টিভিটি পাওয়া যায়নি।</p>';
-                return;
-            }
-            container.innerHTML = filtered.map(item => `
-                <div class="log-item">
-                    <div class="log-top">
-                        <div class="log-name">${item.name} <span style="color:#666; font-size:11px;">(${item.user_id})</span></div>
-                        <div class="log-time">🕒 ${item.time}</div>
-                    </div>
-                    <div class="log-action">${item.action}</div>
-                    <div class="actions">
-                        <a class="call-btn" href="tg://user?id=${item.user_id}">📞 কল / চ্যাট</a>
-                        <button class="reply-btn" onclick="replyUser('${item.user_id}', '${item.name.replace(/'/g, "")}')">✉️ রিপ্লাই</button>
-                    </div>
-                </div>
-            `).join("");
+        function incStat(k) {
+            stats[k]++;
+            document.getElementById("statCalls").innerText = stats.calls;
+            document.getElementById("statInterested").innerText = stats.interested;
+            document.getElementById("statMessages").innerText = stats.messages;
         }
 
-        async function replyUser(userId, name) {
-            const text = prompt(`${name}-কে কী রিপ্লাই পাঠাতে চান?`);
-            if (!text) return;
-            const res = await fetch("/api/reply", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ key: ADMIN_PASS, user_id: userId, text })
-            });
-            const d = await res.json();
-            alert(d.ok ? "✅ রিপ্লাই পাঠানো হয়েছে!" : "❌ পাঠানো যায়নি।");
-        }
-
-        async function sendBroadcast() {
-            const text = document.getElementById("broadcastText").value.trim();
-            const status = document.getElementById("broadcastStatus");
-            if (!text) return;
-            status.innerText = "পাঠানো হচ্ছে...";
-            const res = await fetch("/api/broadcast", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ key: ADMIN_PASS, text })
-            });
-            const d = await res.json();
-            status.innerText = d.ok ? `✅ ${d.sent} জনকে পাঠানো হয়েছে!` : "❌ সমস্যা হয়েছে।";
-            if (d.ok) document.getElementById("broadcastText").value = "";
-        }
-
-        async function addItem() {
-            const type = document.getElementById("itemType").value;
-            const name = document.getElementById("itemName").value.trim();
-            const link = document.getElementById("itemLink").value.trim();
-            const status = document.getElementById("addStatus");
-            if (!name || !link) { status.innerText = "নাম ও লিংক দিন!"; return; }
-            const res = await fetch("/api/add_item", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ key: ADMIN_PASS, type, name, link })
-            });
-            const d = await res.json();
-            status.innerText = d.ok ? "✅ লিস্টে যোগ করা হয়েছে!" : "❌ যোগ করা যায়নি।";
-            if (d.ok) {
-                document.getElementById("itemName").value = "";
-                document.getElementById("itemLink").value = "";
-                loadData();
-            }
-        }
-    </script>
-</body>
-</html>
+        function editContact() {
+            const name = prompt("কন্টাক্টের নাম লিখুন:", document.getElementById("cName").innerText);
+            const num = prompt("মোবাইল নম্বর লিখুন (+880...):", document.getElementById("cNum").innerText);
+            if (name) document.getElementById("cName").innerText = name;
+            if (num) {
+                document.getElementById("cNum").innerText = num;
+                document.getElementById("startCallBtn").href = "tel:" + num;
