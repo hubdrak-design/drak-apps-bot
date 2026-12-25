@@ -213,6 +213,16 @@ def handle(msg):
         else:
             send(chat, "Request pathano hoise. Admin dekhbe.", MENU)
             if ADMIN: send(ADMIN, f"New Request\nApp: {app}\nFrom: {name} ({chat})")
+        elif low in ["/talk", "/workspace"]:
+        if ADMIN and str(chat) == str(ADMIN):
+            kb = {
+                "inline_keyboard": [
+                    [{"text": "🚀 Open Workspace", "web_app": {"url": "https://drak-apps-bot.onrender.com/workspace"}}]
+                ]
+            }
+            send(chat, "🔒 অ্যাডমিন প্যানেল:\nনিচের বাটনে ক্লিক করে সরাসরি ওয়ার্কস্পেস ওপেন করুন।", kb)
+        else:
+            send(chat, "⛔ দুঃখিত! এই অপশনটি শুধুমাত্র অ্যাডমিনের জন্য সংরক্ষিত।")            
     elif low.startswith("/support") or low == "support":
         send(chat, "Support er jonno ekhane tomar problem likhe pathao, admin er kache chole jabe.", MENU)
         if ADMIN and str(chat) != str(ADMIN):
@@ -228,7 +238,22 @@ def handle(msg):
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        self.send_response(200); self.end_headers(); self.wfile.write(b"ok")
+        if self.path == "/workspace":
+            try:
+                with open("templates/index.html", "rb") as f:
+                    data = f.read()
+                self.send_response(200)
+                self.send_header("Content-type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(data)
+            except Exception as e:
+                self.send_response(404)
+                self.end_headers()
+                self.wfile.write(f"Error loading page: {e}".encode("utf-8"))
+        else:
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"Bot is running!")
     def log_message(self, *a): pass
 
 threading.Thread(target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), H).serve_forever(), daemon=True).start()
