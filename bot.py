@@ -5,7 +5,7 @@ TOKEN = os.environ.get("BOT_TOKEN") or os.environ.get("TOKEN") or os.environ.get
 ADMIN = os.environ.get("ADMIN_ID") or os.environ.get("ADMIN_CHAT_ID") or os.environ.get("OWNER_ID")
 API = f"https://api.telegram.org/bot{TOKEN}"
 
-APPS = []   # ekhane app add hobe: ("APPS = [
+APPS = [
     ("WhatsApp", "https://play.google.com/store/apps/details?id=com.whatsapp"),
     ("Telegram", "https://play.google.com/store/apps/details?id=org.telegram.messenger"),
     ("Facebook", "https://play.google.com/store/apps/details?id=com.facebook.katana"),
@@ -16,7 +16,7 @@ APPS = []   # ekhane app add hobe: ("APPS = [
     ("bKash", "https://play.google.com/store/apps/details?id=com.bKash.customerapp"),
     ("Nagad", "https://play.google.com/store/apps/details?id=com.konasl.nagad"),
     ("Google Drive", "https://play.google.com/store/apps/details?id=com.google.android.apps.docs"),
-)
+]
 GAMES = []  # ekhane game add hobe
 
 def send(chat, text, kb=None):
