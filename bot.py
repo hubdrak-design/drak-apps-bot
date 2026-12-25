@@ -28,6 +28,7 @@ GAMES = [
     ("Temple Run 2", "https://play.google.com/store/apps/details?id=com.imangi.templerun2"),
     ("Hill Climb Racing", "https://play.google.com/store/apps/details?id=com.fingersoft.hillclimb"),
     ("Minecraft", "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe"),
+]
 PREMIUM_APPS = [
     # --- ভিডিও ও ফটো এডিটিং (Pro / Paid Features) ---
     ("Adobe Lightroom", "https://play.google.com/store/apps/details?id=com.adobe.lrmobile"),
