@@ -268,15 +268,58 @@ class H(BaseHTTPRequestHandler):
                 self.send_response(404)
                 self.end_headers()
                 self.wfile.write(f"Error loading page: {e}".encode("utf-8"))
-        elif self.path == "/api/logs":
-                self.send_response(200)
-                self.send_header("Content-type", "application/json")
+        elif self.path.startswith("/api/logs"):
+            key = self.path.split("key=")[-1] if "key=" in self.path else ""
+            if key != ADMIN_PASS:
+                self.send_response(401)
                 self.end_headers()
-                self.wfile.write(json.dumps(ACTIVITY_LOGS).encode())
+                return
+            self.send_response(200)
+            self.send_header("Content-type", "application/json")
+            self.end_headers()
+            payload = {
+                "logs": ACTIVITY_LOGS,
+                "total_users": len(USERS),
+                "total_items": len(APPS) + len(GAMES)
+            }
+            self.wfile.write(json.dumps(payload).encode())
         else:
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(b"Bot is running!")
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", 0))
+        body = json.loads(self.rfile.read(length).decode() or "{}")
+        if body.get("key") != ADMIN_PASS:
+            self.send_response(401)
+            self.end_headers()
+            return
+
+        resp = {"ok": False}
+        if self.path == "/api/reply":
+            send(body["user_id"], body["text"])
+            resp = {"ok": True}
+        elif self.path == "/api/broadcast":
+            sent = 0
+            for uid in list(USERS):
+                try:
+                    send(uid, body["text"])
+                    sent += 1
+                except Exception:
+                    pass
+            resp = {"ok": True, "sent": sent}
+        elif self.path == "/api/add_item":
+            item = (body["name"], body["link"])
+            if body["type"] == "app":
+                APPS.append(item)
+            else:
+                GAMES.append(item)
+            resp = {"ok": True}
+
+        self.send_response(200)
+        self.send_header("Content-type", "application/json")
+        self.end_headers()
+        self.wfile.write(json.dumps(resp).encode())        
     def log_message(self, *a): pass
 
 threading.Thread(target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), H).serve_forever(), daemon=True).start()
