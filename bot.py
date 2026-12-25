@@ -194,8 +194,11 @@ def handle(msg):
     text = (msg.get("text") or "").strip()
     low = text.lower()
     print("msg:", chat, text, flush=True)
+    if not is_subscribed(msg.get("from", {}).get("id", chat)):
+      send_force_sub(chat)
+      return
     if low.startswith("/start"):
-        send(chat, "Welcome to Drak Apps! App er naam likhe pathao. Example: CapCut", MENU)
+      send_welcome(chat, name)
     elif low.startswith("/apps") or low == "premium apps":
         show_list(chat, "Premium Apps List", APPS)
     elif low.startswith("/games") or low == "games":
@@ -234,5 +237,16 @@ while True:
             for u in json.load(r).get("result", []):
                 offset = u["update_id"] + 1
                 if "message" in u: handle(u["message"])
+                if "callback_query" in u:
+                    cb = u["callback_query"]
+                    cid = cb["message"]["chat"]["id"]
+                    uid = cb["from"]["id"]
+                    uname = cb["from"].get("first_name", "বন্ধু")
+                    if cb.get("data") == "verify_sub":
+                        if is_subscribed(uid):
+                            send_welcome(cid, uname)
+                        else:
+                            urllib.request.urlopen(f"{API}/answerCallbackQuery?callback_query_id={cb['id']}&text=Age%20channel%20e%20join%20korun!&show_alert=true", timeout=10)
+                            
     except Exception as e:
         print("poll error", e, flush=True); time.sleep(5)
