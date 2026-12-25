@@ -88,6 +88,8 @@
             <label style="font-size:12px; color:#aaa;">Password</label>
             <input type="password" id="password" placeholder="গোপন পাসওয়ার্ড দিন">
             <button class="btn-primary" onclick="login()">Sign In</button>
+            <button class="btn-primary" onclick="login()">Sign In</button>
+            
         </div>
     </div>
 
@@ -249,22 +251,39 @@
         let stats = { calls: 0, interested: 0, messages: 0 };
 
         async function login() {
-            const email = document.getElementById("email").value.trim();
+            const email = document.getElementById("email").value.trim().toLowerCase();
             const pass = document.getElementById("password").value.trim();
+            const errBox = document.getElementById("loginError");
+            errBox.innerText = "";
+
             if (email !== "hubdrak@gmail.com" || !pass) {
-                alert("সঠিক ইমেইল এবং পাসওয়ার্ড দিন!");
+                errBox.innerText = "সঠিক ইমেইল এবং পাসওয়ার্ড দিন!";
                 return;
             }
-            const res = await fetch("/api/logs?key=" + encodeURIComponent(pass));
-            if (res.status === 401) {
-                alert("❌ পাসওয়ার্ড ভুল হয়েছে!");
-                return;
+            errBox.style.color = "#aaa";
+            errBox.innerText = "চেক করা হচ্ছে...";
+
+            try {
+                const res = await fetch("/api/logs?key=" + encodeURIComponent(pass));
+                if (res.status === 401) {
+                    errBox.style.color = "#ff6b6b";
+                    errBox.innerText = "❌ পাসওয়ার্ড ভুল হয়েছে!";
+                    return;
+                }
+                if (!res.ok) {
+                    errBox.style.color = "#ff6b6b";
+                    errBox.innerText = "সার্ভার এরর: " + res.status;
+                    return;
+                }
+                ADMIN_PASS = pass;
+                document.getElementById("loginBox").classList.add("hidden");
+                document.getElementById("appShell").classList.remove("hidden");
+                loadData();
+                setInterval(loadData, 10000);
+            } catch (e) {
+                errBox.style.color = "#ff6b6b";
+                errBox.innerText = "নেটওয়ার্ক সমস্যা: " + e.message;
             }
-            ADMIN_PASS = pass;
-            document.getElementById("loginBox").classList.add("hidden");
-            document.getElementById("appShell").classList.remove("hidden");
-            loadData();
-            setInterval(loadData, 10000);
         }
 
         function switchNav(page, el) {
