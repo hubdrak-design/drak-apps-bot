@@ -185,7 +185,7 @@ def send_welcome(chat, name="বন্ধু"):
         "• নিচের বাটনগুলো থেকে ক্যাটাগরি বেছে নিন।\n"
         "• অথবা সরাসরি অ্যাপ/গেমের নাম লিখে পাঠান।\n"
         "• কোনো অ্যাপ না পেলে /request অ্যাপের_নাম লিখুন।\n\n"
-        f"👨‍💻 অ্যাডমিন আইডি: {ADMIN}"
+        "👨‍💻 অ্যাডমিন: @AlaminVaiofficial"
     )
     send(chat, text, MENU)
 def handle(msg):
