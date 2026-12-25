@@ -6,7 +6,17 @@ ADMIN = int(os.environ.get("ADMIN_ID") or "8519245020")
 API = f"https://api.telegram.org/bot{TOKEN}"
 CHANNEL_USERNAME = "@alaminvai201"
 CHANNEL_LINK = "https://t.me/alaminvai201"
+ACTIVITY_LOGS = []
 
+def log_activity(user_id, name, action):
+    ACTIVITY_LOGS.insert(0, {
+        "user_id": str(user_id),
+        "name": name or "Unknown",
+        "action": action,
+        "time": time.strftime("%I:%M %p")
+    })
+    if len(ACTIVITY_LOGS) > 50:
+        ACTIVITY_LOGS.pop()
 APPS = [
     ("WhatsApp", "https://play.google.com/store/apps/details?id=com.whatsapp"),
     ("Telegram", "https://play.google.com/store/apps/details?id=org.telegram.messenger"),
@@ -197,6 +207,8 @@ def handle(msg):
     text = (msg.get("text") or "").strip()
     low = text.lower()
     print("msg:", chat, text, flush=True)
+    if text:
+        log_activity(chat, name, text)
     if not is_subscribed(msg.get("from", {}).get("id", chat)):
       send_force_sub(chat)
       return
@@ -250,10 +262,15 @@ class H(BaseHTTPRequestHandler):
                 self.send_response(404)
                 self.end_headers()
                 self.wfile.write(f"Error loading page: {e}".encode("utf-8"))
+        elif self.path == "/api/logs":
+                self.send_response(200)
+                self.send_header("Content-type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps(ACTIVITY_LOGS).encode())
         else:
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(b"Bot is running!")
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"Bot is running!")
     def log_message(self, *a): pass
 
 threading.Thread(target=lambda: HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), H).serve_forever(), daemon=True).start()
