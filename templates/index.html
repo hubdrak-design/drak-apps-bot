@@ -11,9 +11,6 @@
         .wrap { max-width: 480px; margin: 0 auto; padding: 14px; }
         .hidden { display: none !important; }
 
-        /* Login Card */
-        .login-card { background: #16161a; border: 1px solid #26262e; border-radius: 16px; padding: 22px 18px; margin-top: 40px; }
-        .brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .brand { color: #ff6b4a; font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
         .badge { font-size: 11px; color: #aaa; background: #1e1e24; border: 1px solid #2e2e38; padding: 4px 10px; border-radius: 20px; }
         h1 { margin: 0; font-size: 24px; font-weight: 700; }
@@ -74,27 +71,7 @@
 </head>
 <body>
 
-    <!-- লগইন পেজ -->
-    <div id="loginBox" class="wrap">
-        <div class="login-card">
-            <div class="brand-row">
-                <div class="brand">Drak Apps</div>
-                <div class="badge">BD · +880</div>
-            </div>
-            <h1>Welcome back.</h1>
-            <div class="sub">ওয়ার্কস্পেস কনসোলে প্রবেশ করতে সাইন ইন করুন।</div>
-            <label style="font-size:12px; color:#aaa;">Email</label>
-            <input type="email" id="email" placeholder="hubdrak@gmail.com">
-            <label style="font-size:12px; color:#aaa;">Password</label>
-            <input type="password" id="password" placeholder="গোপন পাসওয়ার্ড দিন">
-            <button class="btn-primary" onclick="login()">Sign In</button>
-            <button class="btn-primary" onclick="login()">Sign In</button>
-            
-        </div>
-    </div>
-
-    <!-- মূল অ্যাপ -->
-    <div id="appShell" class="hidden">
+    <div id="appShell">
         <!-- টপ বার -->
         <div class="topbar">
             <div class="brand">Drak Talk</div>
@@ -242,49 +219,14 @@
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.expand();
+        }
 
-        let ADMIN_PASS = "";
+        const ADMIN_PASS = "drak1234";
         let ALL_LOGS = [];
         let dialStr = "+880";
         let stats = { calls: 0, interested: 0, messages: 0 };
-
-        async function login() {
-            const email = document.getElementById("email").value.trim().toLowerCase();
-            const pass = document.getElementById("password").value.trim();
-            const errBox = document.getElementById("loginError");
-            errBox.innerText = "";
-
-            if (email !== "hubdrak@gmail.com" || !pass) {
-                errBox.innerText = "সঠিক ইমেইল এবং পাসওয়ার্ড দিন!";
-                return;
-            }
-            errBox.style.color = "#aaa";
-            errBox.innerText = "চেক করা হচ্ছে...";
-
-            try {
-                const res = await fetch("/api/logs?key=" + encodeURIComponent(pass));
-                if (res.status === 401) {
-                    errBox.style.color = "#ff6b6b";
-                    errBox.innerText = "❌ পাসওয়ার্ড ভুল হয়েছে!";
-                    return;
-                }
-                if (!res.ok) {
-                    errBox.style.color = "#ff6b6b";
-                    errBox.innerText = "সার্ভার এরর: " + res.status;
-                    return;
-                }
-                ADMIN_PASS = pass;
-                document.getElementById("loginBox").classList.add("hidden");
-                document.getElementById("appShell").classList.remove("hidden");
-                loadData();
-                setInterval(loadData, 10000);
-            } catch (e) {
-                errBox.style.color = "#ff6b6b";
-                errBox.innerText = "নেটওয়ার্ক সমস্যা: " + e.message;
-            }
-        }
 
         function switchNav(page, el) {
             ["console", "dial", "sms", "chat"].forEach(p => document.getElementById("page-" + p).classList.add("hidden"));
@@ -314,3 +256,128 @@
             if (num) {
                 document.getElementById("cNum").innerText = num;
                 document.getElementById("startCallBtn").href = "tel:" + num;
+                document.getElementById("smsNumber").value = num;
+            }
+        }
+
+        function goSms() {
+            document.getElementById("smsNumber").value = document.getElementById("cNum").innerText;
+            switchNav("sms", document.querySelectorAll(".nav-item")[2]);
+        }
+
+        function markInterested() {
+            incStat("interested");
+            goSms();
+        }
+
+        function dialAdd(ch) {
+            dialStr += ch;
+            document.getElementById("dialDisplay").innerText = dialStr;
+        }
+        function dialBack() {
+            dialStr = dialStr.slice(0, -1);
+            document.getElementById("dialDisplay").innerText = dialStr || "+";
+        }
+        function dialCall() {
+            if (!dialStr) return;
+            incStat("calls");
+            window.location.href = "tel:" + dialStr;
+        }
+
+        function sendSms() {
+            const num = document.getElementById("smsNumber").value.trim();
+            const body = document.getElementById("smsBody").value.trim();
+            if (!num) return;
+            incStat("messages");
+            window.location.href = `sms:${num}?body=${encodeURIComponent(body)}`;
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch("/api/logs?key=" + encodeURIComponent(ADMIN_PASS));
+                const data = await res.json();
+                ALL_LOGS = data.logs || [];
+                renderLogs();
+            } catch (e) {}
+        }
+
+        function renderLogs() {
+            const q = document.getElementById("searchInput").value.toLowerCase().trim();
+            const box = document.getElementById("logsContainer");
+            const filtered = ALL_LOGS.filter(i =>
+                i.name.toLowerCase().includes(q) ||
+                String(i.user_id).includes(q) ||
+                i.action.toLowerCase().includes(q)
+            );
+            if (!filtered.length) {
+                box.innerHTML = '<p style="color:#777; text-align:center; font-size:13px;">কোনো অ্যাক্টিভিটি পাওয়া যায়নি।</p>';
+                return;
+            }
+            box.innerHTML = filtered.map(item => `
+                <div class="log-item">
+                    <div class="log-top">
+                        <div class="log-name">${item.name} <span style="color:#666; font-size:11px;">(${item.user_id})</span></div>
+                        <div class="log-time">🕒 ${item.time}</div>
+                    </div>
+                    <div class="log-action">${item.action}</div>
+                    <div class="log-actions">
+                        <a class="btn-tg" href="tg://user?id=${item.user_id}">📞 কল / চ্যাট</a>
+                        <button class="btn-reply" onclick="replyUser('${item.user_id}', '${item.name.replace(/'/g, "")}')">✉️ রিপ্লাই</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function replyUser(userId, name) {
+            const text = prompt(`${name}-কে কী রিপ্লাই পাঠাতে চান?`);
+            if (!text) return;
+            const res = await fetch("/api/reply", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ key: ADMIN_PASS, user_id: userId, text })
+            });
+            const d = await res.json();
+            if (d.ok) incStat("messages");
+            alert(d.ok ? "✅ রিপ্লাই পাঠানো হয়েছে!" : "❌ পাঠানো যায়নি।");
+        }
+
+        async function sendBroadcast() {
+            const text = document.getElementById("broadcastText").value.trim();
+            const status = document.getElementById("broadcastStatus");
+            if (!text) return;
+            status.innerText = "পাঠানো হচ্ছে...";
+            const res = await fetch("/api/broadcast", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ key: ADMIN_PASS, text })
+            });
+            const d = await res.json();
+            status.innerText = d.ok ? `✅ ${d.sent} জনকে পাঠানো হয়েছে!` : "❌ সমস্যা হয়েছে।";
+            if (d.ok) document.getElementById("broadcastText").value = "";
+        }
+
+        async function addItem() {
+            const type = document.getElementById("itemType").value;
+            const name = document.getElementById("itemName").value.trim();
+            const link = document.getElementById("itemLink").value.trim();
+            const status = document.getElementById("addStatus");
+            if (!name || !link) { status.innerText = "নাম ও লিংক দিন!"; return; }
+            const res = await fetch("/api/add_item", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ key: ADMIN_PASS, type, name, link })
+            });
+            const d = await res.json();
+            status.innerText = d.ok ? "✅ লিস্টে যোগ করা হয়েছে!" : "❌ যোগ করা যায়নি।";
+            if (d.ok) {
+                document.getElementById("itemName").value = "";
+                document.getElementById("itemLink").value = "";
+            }
+        }
+
+        // সরাসরি ডেটা লোড চালু
+        loadData();
+        setInterval(loadData, 10000);
+    </script>
+</body>
+</html>
