@@ -1,61 +1,98 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Workspace</title>
+    <title>Drak Apps Workspace</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        :root { --bg: #0f0f10; --card: #18181b; --text: #ffffff; --sub: #a1a1aa; --accent: #ea580c; --border: #27272a; }
-        body.light { --bg: #f4f4f5; --card: #ffffff; --text: #18181b; --sub: #52525b; --border: #e4e4e7; }
-        body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
-        .card { background: var(--card); border: 1px solid var(--border); padding: 28px; border-radius: 16px; width: 100%; max-width: 380px; }
-        .brand { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
-        .brand span { color: var(--accent); }
-        h2 { margin: 16px 0 6px; font-size: 24px; }
-        p { color: var(--sub); font-size: 14px; margin: 0 0 20px; }
-        .theme-switch { display: flex; gap: 10px; margin-bottom: 20px; }
-        .theme-btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; font-weight: 600; }
-        .theme-btn.active { border-color: var(--accent); color: var(--accent); }
-        label { display: block; font-size: 13px; color: var(--sub); margin-bottom: 6px; }
-        input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 16px; box-sizing: border-box; font-size: 14px; }
-        button.submit { width: 100%; padding: 13px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #0f0f11; color: #f1f1f1; margin: 0; padding: 16px; }
+        .card { background: #1a1a1e; border: 1px solid #2c2c34; border-radius: 14px; padding: 20px; max-width: 480px; margin: 20px auto; }
+        h2 { margin: 0 0 6px; font-size: 22px; }
+        .brand { color: #ff6b35; font-weight: bold; font-size: 14px; margin-bottom: 12px; }
+        input { width: 100%; padding: 12px; margin: 8px 0 16px; border-radius: 10px; border: 1px solid #333; background: #111; color: #fff; font-size: 15px; }
+        button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #ff6b35; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer; }
+        button:active { opacity: 0.85; }
+        .hidden { display: none; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .refresh-btn { width: auto; padding: 6px 12px; font-size: 13px; background: #2c2c34; }
+        .log-item { background: #111; border: 1px solid #2a2a30; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .log-info { flex: 1; }
+        .log-name { font-weight: bold; color: #fff; font-size: 14px; }
+        .log-action { color: #bbb; font-size: 13px; margin: 4px 0; word-break: break-word; }
+        .log-time { color: #777; font-size: 11px; }
+        .call-btn { width: auto; padding: 8px 12px; background: #22c55e; color: #fff; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: bold; white-space: nowrap; }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="brand">Workspace<span>•</span></div>
+
+    <!-- লগইন সেকশন -->
+    <div id="loginBox" class="card">
+        <div class="brand">Workspace •</div>
         <h2>Welcome back.</h2>
-        <p>Sign in to your admin workspace.</p>
+        <p style="color:#888; font-size:14px; margin-top:0;">অ্যাডমিন প্যানেলে প্রবেশ করতে সাইন ইন করুন।</p>
+        <label style="font-size:13px; color:#ccc;">Email</label>
+        <input type="email" id="email" placeholder="hubdrak@gmail.com">
+        <label style="font-size:13px; color:#ccc;">Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+        <button onclick="login()">Sign In</button>
+    </div>
 
-        <div class="theme-switch">
-            <button class="theme-btn" id="lightBtn" onclick="setTheme('light')">☀ White</button>
-            <button class="theme-btn active" id="darkBtn" onclick="setTheme('dark')">🌙 Dark</button>
+    <!-- অ্যাডমিন ড্যাশবোর্ড সেকশন -->
+    <div id="adminPanel" class="card hidden" style="margin-top:10px;">
+        <div class="header">
+            <div>
+                <div class="brand" style="margin:0;">Drak Apps • Admin</div>
+                <h2 style="font-size:18px; margin-top:2px;">লাইভ অ্যাক্টিভিটি</h2>
+            </div>
+            <button class="refresh-btn" onclick="loadLogs()">🔄 রিফ্রেশ</button>
         </div>
-
-        <form onsubmit="handleLogin(event)">
-            <label>Email address</label>
-            <input type="email" id="email" placeholder="name@company.com" required>
-            <label>Password</label>
-            <input type="password" id="password" placeholder="••••••••" required>
-            <button type="submit" class="submit">Sign In</button>
-        </form>
+        <div id="logsContainer">
+            <p style="color:#888; text-align:center; font-size:14px;">লোড হচ্ছে...</p>
+        </div>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
-        tg.ready(); tg.expand();
+        tg.expand();
 
-        function setTheme(mode) {
-            document.body.className = mode === 'light' ? 'light' : '';
-            document.getElementById('lightBtn').classList.toggle('active', mode === 'light');
-            document.getElementById('darkBtn').classList.toggle('active', mode === 'dark');
+        function login() {
+            const email = document.getElementById("email").value.trim();
+            const pass = document.getElementById("password").value.trim();
+
+            if (email === "hubdrak@gmail.com" && pass.length > 0) {
+                document.getElementById("loginBox").classList.add("hidden");
+                document.getElementById("adminPanel").classList.remove("hidden");
+                loadLogs();
+                setInterval(loadLogs, 10000); // প্রতি ১০ সেকেন্ডে অটো-রিফ্রেশ
+            } else {
+                alert("সঠিক ইমেইল এবং পাসওয়ার্ড দিন!");
+            }
         }
 
-        function handleLogin(e) {
-            e.preventDefault();
-            const email = document.getElementById('email').value;
-            alert("লগইন সফলভাবে রিসিভ হয়েছে: " + email);
+        async function loadLogs() {
+            const container = document.getElementById("logsContainer");
+            try {
+                const res = await fetch("/api/logs");
+                const logs = await res.json();
+                if (!logs.length) {
+                    container.innerHTML = '<p style="color:#888; text-align:center; font-size:14px;">এখনো কোনো অ্যাক্টিভিটি নেই।</p>';
+                    return;
+                }
+                container.innerHTML = logs.map(item => `
+                    <div class="log-item">
+                        <div class="log-info">
+                            <div class="log-name">${item.name} <span style="color:#666; font-size:11px;">(${item.user_id})</span></div>
+                            <div class="log-action">${item.action}</div>
+                            <div class="log-time">🕒 ${item.time}</div>
+                        </div>
+                        <a class="call-btn" href="tg://user?id=${item.user_id}">📞 কল / চ্যাট</a>
+                    </div>
+                `).join("");
+            } catch (e) {
+                container.innerHTML = '<p style="color:#ff6b6b; text-align:center; font-size:13px;">ডেটা লোড করতে সমস্যা হয়েছে।</p>';
+            }
         }
     </script>
 </body>
