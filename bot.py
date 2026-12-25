@@ -166,13 +166,14 @@ def is_subscribed(user_id):
 
 def send_force_sub(chat):
     text = (
-        "⚠️ বটটি ব্যবহার করতে হলে আগে আমাদের চ্যানেলে জয়েন করুন!\n\n"
-        "১. নিচের 'Join Channel' বাটনে ক্লিক করে জয়েন করুন।\n"
-        "২. জয়েন করে 'Joined / Verify' বাটনে ক্লিক করুন।"
+        "⚠️ বটটি ব্যবহার করতে হলে আগে আমাদের টেলিগ্রাম চ্যানেল এবং ফেসবুক পেজে জয়েন করুন!\n\n"
+        "১. নিচের বাটনগুলোতে ক্লিক করে জয়েন ও ফলো করুন।\n"
+        "২. এরপর 'Joined / Verify' বাটনে ক্লিক করুন।"
     )
     kb = {
         "inline_keyboard": [
-            [{"text": "📢 Join Channel", "url": CHANNEL_LINK}],
+            [{"text": "📢 Join Telegram Channel", "url": "https://t.me/alaminvai201"}],
+            [{"text": "📘 Follow Facebook Page", "url": "https://www.facebook.com/share/1D5HFZaiwR/"}],
             [{"text": "✅ Joined / Verify", "callback_data": "verify_sub"}]
         ]
     }
